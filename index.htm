@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>1°B - Speaking Practice</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f8ff;
+      margin: 0;
+      padding: 30px;
+      color: #222;
+    }
+
+    .container {
+      max-width: 850px;
+      margin: auto;
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      text-align: center;
+    }
+
+    h2 {
+      margin-top: 30px;
+    }
+
+    .sentence {
+      background: #eef5ff;
+      padding: 15px;
+      margin: 12px 0;
+      border-radius: 12px;
+      font-size: 20px;
+      line-height: 1.8;
+    }
+
+    .word {
+      cursor: pointer;
+      padding: 3px;
+      border-radius: 5px;
+    }
+
+    .word:hover {
+      background: #ffe89a;
+    }
+
+    button {
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+
+    .listen-all {
+      display: block;
+      margin: 20px auto;
+      font-size: 18px;
+    }
+
+    .instructions {
+      text-align: center;
+      font-size: 15px;
+      color: #555;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>🎤 Speaking Practice – 1°B</h1>
+
+  <p class="instructions">
+    Listen to the complete presentation or practice sentence by sentence.
+    Touch or move the mouse over a word to hear it.
+  </p>
+
+  <h2>Paul William Walker</h2>
+
+  <button class="listen-all" onclick="speak(fullText)">
+    🔊 Listen to the complete text
+  </button>
+
+  <div id="script"></div>
+
+</div>
+
+
+<script>
+
+const sentences = [
+  "Paul William Walker was born on October 14, 1978, in Glendale, California.",
+  "He was famous for his movies Fast and Furious.",
+  "Paul Walker acted in Fast and Furious.",
+  "He died on November 30, 2013, in Santa Clarita, California."
+];
+
+const fullText = sentences.join(" ");
+
+function speak(text) {
+
+  speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+
+  utterance.lang = "en-US";
+  utterance.rate = 0.8;
+
+  speechSynthesis.speak(utterance);
+}
+
+
+function createScript() {
+
+  const container = document.getElementById("script");
+
+  sentences.forEach(sentence => {
+
+    const box = document.createElement("div");
+    box.className = "sentence";
+
+    const button = document.createElement("button");
+
+    button.innerHTML = "🔊";
+
+    button.onclick = () => speak(sentence);
+
+    box.appendChild(button);
+
+    box.appendChild(document.createElement("br"));
+
+    const words = sentence.split(" ");
+
+    words.forEach(word => {
+
+      const span = document.createElement("span");
+
+      span.className = "word";
+
+      span.textContent = word + " ";
+
+      const cleanWord = word.replace(/[.,]/g, "");
+
+      span.onclick = () => speak(cleanWord);
+
+      span.onmouseenter = () => speak(cleanWord);
+
+      box.appendChild(span);
+
+    });
+
+    container.appendChild(box);
+
+  });
+
+}
+
+createScript();
+
+</script>
+
+</body>
+</html>
