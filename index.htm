@@ -1,169 +1,410 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>1°B - Speaking Practice</title>
+<title>1°B Speaking Practice</title>
 
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f4f8ff;
-      margin: 0;
-      padding: 30px;
-      color: #222;
-    }
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f8ff;
+    margin: 0;
+    padding: 30px;
+    color: #222;
+}
 
-    .container {
-      max-width: 850px;
-      margin: auto;
-      background: white;
-      padding: 30px;
-      border-radius: 20px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-    }
+.container {
+    max-width: 850px;
+    margin: auto;
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
 
-    h1 {
-      text-align: center;
-    }
+h1 {
+    text-align: center;
+}
 
-    h2 {
-      margin-top: 30px;
-    }
+h2 {
+    margin-top: 30px;
+}
 
-    .sentence {
-      background: #eef5ff;
-      padding: 15px;
-      margin: 12px 0;
-      border-radius: 12px;
-      font-size: 20px;
-      line-height: 1.8;
-    }
+.instructions {
+    text-align: center;
+    color: #555;
+    margin-bottom: 25px;
+}
 
-    .word {
-      cursor: pointer;
-      padding: 3px;
-      border-radius: 5px;
-    }
+.voice-box {
+    text-align: center;
+    background: #f2f7ff;
+    padding: 15px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
 
-    .word:hover {
-      background: #ffe89a;
-    }
+.voice-box label {
+    font-weight: bold;
+}
 
-    button {
-      border: none;
-      padding: 10px 16px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 16px;
-      margin-bottom: 10px;
-    }
+select {
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 15px;
+    max-width: 100%;
+}
 
-    .listen-all {
-      display: block;
-      margin: 20px auto;
-      font-size: 18px;
-    }
+.controls {
+    text-align: center;
+    margin-bottom: 25px;
+}
 
-    .instructions {
-      text-align: center;
-      font-size: 15px;
-      color: #555;
-    }
-  </style>
+button {
+    border: none;
+    padding: 10px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 16px;
+    margin: 5px;
+    background: #e3ecff;
+}
+
+button:hover {
+    background: #d4e2ff;
+}
+
+.sentence {
+    background: #eef5ff;
+    padding: 15px;
+    margin: 12px 0;
+    border-radius: 12px;
+    font-size: 20px;
+    line-height: 1.8;
+}
+
+.word {
+    cursor: pointer;
+    padding: 3px;
+    border-radius: 5px;
+}
+
+.word:hover {
+    background: #ffe89a;
+}
+
+.small-note {
+    text-align: center;
+    font-size: 14px;
+    color: #777;
+}
+</style>
+
 </head>
 
 <body>
 
 <div class="container">
 
-  <h1>🎤 Speaking Practice – 1°B</h1>
+<h1>🎤 1°B Speaking Practice</h1>
 
-  <p class="instructions">
-    Listen to the complete presentation or practice sentence by sentence.
-    Touch or move the mouse over a word to hear it.
-  </p>
+<p class="instructions">
+Listen to your presentation and practice your pronunciation.
+</p>
 
-  <h2>Paul William Walker</h2>
+<div class="voice-box">
 
-  <button class="listen-all" onclick="speak(fullText)">
-    🔊 Listen to the complete text
-  </button>
+<label for="voiceSelect">
+🎙️ Choose an English voice:
+</label>
 
-  <div id="script"></div>
+<br>
+
+<select id="voiceSelect">
+<option>Loading voices...</option>
+</select>
+
+<br><br>
+
+<button onclick="testVoice()">
+▶️ Test voice
+</button>
 
 </div>
 
+<h2>Paul William Walker</h2>
+
+<div class="controls">
+
+<button onclick="speak(fullText, 0.9)">
+🔊 Listen to complete text
+</button>
+
+<button onclick="speak(fullText, 0.65)">
+🐢 Listen slowly
+</button>
+
+</div>
+
+<div id="script"></div>
+
+<p class="small-note">
+💡 Move the mouse over a word or touch it to hear its pronunciation.
+</p>
+
+</div>
 
 <script>
 
 const sentences = [
-  "Paul William Walker was born on October 14, 1978, in Glendale, California.",
-  "He was famous for his movies Fast and Furious.",
-  "Paul Walker acted in Fast and Furious.",
-  "He died on November 30, 2013, in Santa Clarita, California."
+
+"Paul William Walker was born on October 14, 1978, in Glendale, California.",
+
+"He was famous for his movies Fast and Furious.",
+
+"Paul Walker acted in Fast and Furious.",
+
+"He died on November 30, 2013, in Santa Clarita, California."
+
 ];
 
 const fullText = sentences.join(" ");
 
-function speak(text) {
+let voices = [];
 
-  speechSynthesis.cancel();
+const voiceSelect = document.getElementById("voiceSelect");
 
-  const utterance = new SpeechSynthesisUtterance(text);
 
-  utterance.lang = "en-US";
-  utterance.rate = 0.8;
+function loadVoices() {
 
-  speechSynthesis.speak(utterance);
+    voices = speechSynthesis.getVoices();
+
+    const englishVoices = voices.filter(voice =>
+        voice.lang.toLowerCase().startsWith("en")
+    );
+
+    voiceSelect.innerHTML = "";
+
+    englishVoices.forEach((voice) => {
+
+        const option = document.createElement("option");
+
+        option.value = voices.indexOf(voice);
+
+        option.textContent =
+            voice.name + " — " + voice.lang;
+
+        voiceSelect.appendChild(option);
+
+    });
+
+    /*
+    Intentamos elegir automáticamente
+    una voz Google o Microsoft si existe.
+    */
+
+    const preferredVoice = englishVoices.find(voice =>
+        voice.name.includes("Google") ||
+        voice.name.includes("Microsoft")
+    );
+
+    if (preferredVoice) {
+
+        voiceSelect.value =
+            voices.indexOf(preferredVoice);
+
+    }
+
+}
+
+
+speechSynthesis.onvoiceschanged = loadVoices;
+
+loadVoices();
+
+
+function getSelectedVoice() {
+
+    const index = voiceSelect.value;
+
+    return voices[index];
+
+}
+
+
+function speak(text, rate = 0.8) {
+
+    speechSynthesis.cancel();
+
+    const utterance =
+        new SpeechSynthesisUtterance(text);
+
+    utterance.lang = "en-US";
+
+    utterance.rate = rate;
+
+    const selectedVoice =
+        getSelectedVoice();
+
+    if (selectedVoice) {
+
+        utterance.voice =
+            selectedVoice;
+
+    }
+
+    speechSynthesis.speak(
+        utterance
+    );
+
+}
+
+
+function testVoice() {
+
+    speak(
+        "Hello! This is your English pronunciation practice.",
+        0.85
+    );
+
 }
 
 
 function createScript() {
 
-  const container = document.getElementById("script");
+    const container =
+        document.getElementById("script");
 
-  sentences.forEach(sentence => {
+    sentences.forEach(sentence => {
 
-    const box = document.createElement("div");
-    box.className = "sentence";
+        const box =
+            document.createElement("div");
 
-    const button = document.createElement("button");
+        box.className =
+            "sentence";
 
-    button.innerHTML = "🔊";
 
-    button.onclick = () => speak(sentence);
+        const buttonNormal =
+            document.createElement("button");
 
-    box.appendChild(button);
+        buttonNormal.innerHTML =
+            "🔊";
 
-    box.appendChild(document.createElement("br"));
+        buttonNormal.title =
+            "Listen to sentence";
 
-    const words = sentence.split(" ");
+        buttonNormal.onclick =
+            () => speak(sentence, 0.85);
 
-    words.forEach(word => {
 
-      const span = document.createElement("span");
+        const buttonSlow =
+            document.createElement("button");
 
-      span.className = "word";
+        buttonSlow.innerHTML =
+            "🐢";
 
-      span.textContent = word + " ";
+        buttonSlow.title =
+            "Listen slowly";
 
-      const cleanWord = word.replace(/[.,]/g, "");
+        buttonSlow.onclick =
+            () => speak(sentence, 0.65);
 
-      span.onclick = () => speak(cleanWord);
 
-      span.onmouseenter = () => speak(cleanWord);
+        box.appendChild(
+            buttonNormal
+        );
 
-      box.appendChild(span);
+        box.appendChild(
+            buttonSlow
+        );
+
+        box.appendChild(
+            document.createElement("br")
+        );
+
+
+        const words =
+            sentence.split(" ");
+
+
+        words.forEach(word => {
+
+            const span =
+                document.createElement("span");
+
+            span.className =
+                "word";
+
+            span.textContent =
+                word + " ";
+
+
+            const cleanWord =
+                word.replace(
+                    /[.,!?]/g,
+                    ""
+                );
+
+
+            let hoverTimer;
+
+
+            span.onmouseenter =
+                () => {
+
+                    hoverTimer =
+                        setTimeout(() => {
+
+                            speak(
+                                cleanWord,
+                                0.75
+                            );
+
+                        }, 450);
+
+                };
+
+
+            span.onmouseleave =
+                () => {
+
+                    clearTimeout(
+                        hoverTimer
+                    );
+
+                };
+
+
+            span.onclick =
+                () => {
+
+                    speak(
+                        cleanWord,
+                        0.75
+                    );
+
+                };
+
+
+            box.appendChild(
+                span
+            );
+
+        });
+
+
+        container.appendChild(
+            box
+        );
 
     });
 
-    container.appendChild(box);
-
-  });
-
 }
+
 
 createScript();
 
